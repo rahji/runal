@@ -2,6 +2,7 @@ package runal
 
 import (
 	"context"
+	"io"
 	"sync"
 	"time"
 
@@ -53,11 +54,11 @@ func WithOnMouseWheel(onMouseWheel func(c *Canvas, e MouseEvent)) callbackOption
 	}
 }
 
-func Run(ctx context.Context, setup, draw func(c *Canvas), opts ...callbackOption) {
-	Start(ctx, nil, setup, draw, opts...).Wait()
+func Run(ctx context.Context, writer io.Writer, setup, draw func(c *Canvas), opts ...callbackOption) {
+	Start(ctx, nil, writer, setup, draw, opts...).Wait()
 }
 
-func Start(ctx context.Context, done chan struct{}, setup, draw func(c *Canvas), opts ...callbackOption) *sync.WaitGroup {
+func Start(ctx context.Context, done chan struct{}, writer io.Writer, setup, draw func(c *Canvas), opts ...callbackOption) *sync.WaitGroup {
 	if setup == nil {
 		log.Fatal("setup method is required")
 	}
@@ -66,7 +67,7 @@ func Start(ctx context.Context, done chan struct{}, setup, draw func(c *Canvas),
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	w, h := termSize()
-	c := newCanvas(w, h)
+	c := newCanvas(writer, w, h)
 	wg := sync.WaitGroup{}
 
 	eventCallbacks := callbacks{}

@@ -2,13 +2,19 @@ package main
 
 import (
 	"context"
+	"log"
 	"strconv"
 
 	"github.com/emprcl/runal"
+	"github.com/gliderlabs/ssh"
 )
 
 func main() {
-	runal.Run(context.Background(), setup, draw, runal.WithOnKey(onKey), runal.WithOnMouseClick(onMouseClick))
+	ssh.Handle(func(s ssh.Session) {
+		runal.Run(context.Background(), s, setup, draw, runal.WithOnKey(onKey), runal.WithOnMouseClick(onMouseClick))
+	})
+	log.Fatal(ssh.ListenAndServe(":2222", nil))
+
 }
 
 func setup(c *runal.Canvas) {}

@@ -1,7 +1,6 @@
 package runal
 
 import (
-	"bytes"
 	"fmt"
 	"image"
 	"io"
@@ -89,7 +88,10 @@ type Canvas struct {
 	disabled     bool
 }
 
-func newCanvas(width, height int) *Canvas {
+func newCanvas(writer io.Writer, width, height int) *Canvas {
+	if writer == nil {
+		writer = os.Stdout
+	}
 	return &Canvas{
 		Width:          width,
 		Height:         height,
@@ -100,7 +102,7 @@ func newCanvas(width, height int) *Canvas {
 		cellModeRune:   defaultPaddingRune,
 		cellMode:       cellModeDisabled,
 		buffer:         newFrame(width, height),
-		output:         os.Stdout,
+		output:         writer,
 		capture:        newCapture(width, height),
 		noise:          newNoise(),
 		random:         newRandom(),
@@ -119,12 +121,6 @@ func newCanvas(width, height int) *Canvas {
 		autoResize:     true,
 		IsLooping:      true,
 	}
-}
-
-func mockCanvas(width, height int) *Canvas {
-	c := newCanvas(width, height)
-	c.output = new(bytes.Buffer)
-	return c
 }
 
 func (c *Canvas) render() {
